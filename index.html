@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave a Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F9F6;
+    --ink:#123B36;
+    --mint:#2E9E86;
+    --mint-soft:#DCE9E4;
+    --coral:#FF6B4A;
+    --coral-soft:#FFE4DB;
+    --muted:#6B7876;
+    --white:#FFFFFF;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{
+    width:100%;
+    max-width:460px;
+    min-height:100vh;
+    padding:28px 22px 40px;
+    display:flex;
+    flex-direction:column;
+  }
+  .eyebrow{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--mint);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:28px;
+    line-height:1.2;
+    margin:0 0 8px;
+  }
+  p.sub{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.5;
+    margin:0 0 28px;
+  }
+  .screen{display:none; flex-direction:column; flex:1;}
+  .screen.active{display:flex;}
+
+  /* Tooth rating */
+  .teeth-row{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .tooth-btn{
+    flex:1;
+    background:none;
+    border:none;
+    padding:6px 0;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .tooth-btn svg{
+    width:38px;height:38px;
+    transition:transform .18s ease;
+  }
+  .tooth-btn path{
+    fill:var(--mint-soft);
+    stroke:var(--mint);
+    stroke-width:1.5;
+    transition:fill .18s ease;
+  }
+  .tooth-btn.active path{ fill:var(--mint); }
+  .tooth-btn.active svg{ transform:scale(1.12) translateY(-2px); }
+  .tooth-btn span{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:500;
+  }
+  .rating-label{
+    text-align:center;
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    color:var(--mint);
+    min-height:24px;
+    margin-bottom:28px;
+  }
+
+  .btn{
+    border:none;
+    border-radius:14px;
+    padding:16px 20px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15.5px;
+    cursor:pointer;
+    width:100%;
+    text-align:center;
+  }
+  .btn-primary{
+    background:var(--coral);
+    color:var(--white);
+    box-shadow:0 8px 20px -8px rgba(255,107,74,0.55);
+  }
+  .btn-primary:disabled{
+    background:#E3D6D1;
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  .btn-secondary{
+    background:var(--white);
+    color:var(--ink);
+    border:1.5px solid var(--mint-soft);
+    margin-top:12px;
+  }
+  .btn-ghost{
+    background:none;
+    color:var(--muted);
+    font-weight:500;
+    padding:10px;
+  }
+
+  .stack{ display:flex; flex-direction:column; gap:12px; margin-top:auto; }
+
+  /* Chips */
+  .chip-group{ margin-bottom:22px; }
+  .chip-group-label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:10px;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    background:var(--white);
+    border:1.5px solid var(--mint-soft);
+    color:var(--ink);
+    border-radius:999px;
+    padding:9px 15px;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.selected{
+    background:var(--mint);
+    border-color:var(--mint);
+    color:var(--white);
+  }
+
+  /* Draft */
+  .draft-box{
+    background:var(--white);
+    border:1.5px solid var(--mint-soft);
+    border-radius:var(--radius);
+    padding:18px;
+    font-size:15px;
+    line-height:1.6;
+    color:var(--ink);
+    min-height:140px;
+    width:100%;
+    resize:vertical;
+    font-family:'Inter',sans-serif;
+    margin-bottom:8px;
+  }
+  .draft-hint{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:20px;
+  }
+
+  .back-link{
+    background:none;border:none;color:var(--muted);
+    font-size:13.5px;font-weight:500;cursor:pointer;
+    padding:0 0 20px;text-align:left;align-self:flex-start;
+  }
+
+  .copied-toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--white);
+    padding:10px 18px; border-radius:999px; font-size:13.5px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .copied-toast.show{ opacity:1; }
+
+  .thanks-icon{
+    width:64px;height:64px;margin-bottom:18px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SCREEN 1: RATING -->
+  <div class="screen active" id="screen-rating">
+    <div class="eyebrow">Tooth Wings Clinic</div>
+    <h1>How was your visit today?</h1>
+    <p class="sub">Tap a tooth to rate your experience — this helps us know how we're doing.</p>
+
+    <div class="teeth-row" id="teethRow"></div>
+    <div class="rating-label" id="ratingLabel">&nbsp;</div>
+
+    <div class="stack">
+      <button class="btn btn-primary" id="continueBtn" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: CHOICE -->
+  <div class="screen" id="screen-choice">
+    <button class="back-link" data-back="screen-rating">&larr; Back</button>
+    <div class="eyebrow">Almost there</div>
+    <h1>Want help writing it?</h1>
+    <p class="sub">You can write your own review, or answer a couple of quick taps and we'll put a draft together from your actual answers — you'll always get to edit it before posting.</p>
+
+    <div class="stack">
+      <button class="btn btn-primary" id="helpMeBtn">Help me write it</button>
+      <button class="btn btn-secondary" id="writeMyselfBtn">I'll write it myself</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: HELPER CHIPS -->
+  <div class="screen" id="screen-helper">
+    <button class="back-link" data-back="screen-choice">&larr; Back</button>
+    <div class="eyebrow">Tell us about your visit</div>
+    <h1>Pick what applies</h1>
+    <p class="sub">Only select what's actually true — the draft is built from your taps.</p>
+
+    <div class="chip-group">
+      <div class="chip-group-label">What did you come in for?</div>
+      <div class="chips" data-group="treatment">
+        <div class="chip" data-value="a cleaning">Cleaning</div>
+        <div class="chip" data-value="a filling">Filling</div>
+        <div class="chip" data-value="a root canal">Root canal</div>
+        <div class="chip" data-value="a checkup">Checkup</div>
+        <div class="chip" data-value="braces / aligners">Braces/Aligners</div>
+        <div class="chip" data-value="a tooth extraction">Extraction</div>
+        <div class="chip" data-value="teeth whitening">Whitening</div>
+      </div>
+    </div>
+
+    <div class="chip-group">
+      <div class="chip-group-label">What stood out? (pick any)</div>
+      <div class="chips" data-group="highlights">
+        <div class="chip" data-value="the staff were really friendly">Friendly staff</div>
+        <div class="chip" data-value="it was almost painless">Painless</div>
+        <div class="chip" data-value="the clinic was spotless">Clean clinic</div>
+        <div class="chip" data-value="I barely waited at all">On time</div>
+        <div class="chip" data-value="the doctor explained everything clearly">Clear explanations</div>
+        <div class="chip" data-value="the pricing was fair">Fair pricing</div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <button class="btn btn-primary" id="generateBtn" disabled>Generate my draft</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: DRAFT -->
+  <div class="screen" id="screen-draft">
+    <button class="back-link" data-back="screen-helper">&larr; Back</button>
+    <div class="eyebrow">Your draft</div>
+    <h1>Edit it however you like</h1>
+    <textarea class="draft-box" id="draftText" rows="6"></textarea>
+    <div class="draft-hint">This is just a starting point — make it sound like you.</div>
+
+    <div class="stack">
+      <button class="btn btn-primary" id="postBtn">Copy &amp; open Google review</button>
+      <button class="btn btn-ghost" id="regenBtn">Shuffle wording</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: THANKS -->
+  <div class="screen" id="screen-thanks">
+    <svg class="thanks-icon" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="30" fill="#DCE9E4"/>
+      <path d="M20 33l8 8 16-16" stroke="#2E9E86" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <h1>Almost done!</h1>
+    <p class="sub">Your review text is copied to your clipboard. Paste it on the Google page that just opened, then tap Post.</p>
+    <div class="stack">
+      <button class="btn btn-secondary" id="doneBtn">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="copied-toast" id="toast">Copied to clipboard</div>
+
+<script>
+  // ====== CONFIGURE THESE TWO LINES ======
+  const CLINIC_NAME = "Tooth Wings Clinic";
+  const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJQVo7NlSVDzkRb-hDWjzCc30";
+  // ========================================
+
+  const state = { rating: 0, treatment: null, highlights: [] };
+
+  // Build tooth rating icons
+  const teethRow = document.getElementById('teethRow');
+  const labels = ["Not great","Okay","Good","Great","Excellent"];
+  const toothSVG = `<svg viewBox="0 0 24 24"><path d="M12 2c-2.2 0-3.8 1.1-5 1.1C5.6 3.1 4 2 3 3.5 1.8 5.3 2 8 2.6 10.5c.5 2 1 3.8 1.9 6.2.6 1.6 1.1 3.3 2.3 3.3.9 0 1.1-1.4 1.4-2.9.3-1.6.6-3.1 1.8-3.1s1.5 1.5 1.8 3.1c.3 1.5.5 2.9 1.4 2.9 1.2 0 1.7-1.7 2.3-3.3.9-2.4 1.4-4.2 1.9-6.2.6-2.5.8-5.2-.4-7-1-1.5-2.6-.4-4 -.4-1.2 0-2.8-1.1-5-1.1z"/></svg>`;
+
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement('button');
+    btn.className = 'tooth-btn';
+    btn.type = 'button';
+    btn.innerHTML = toothSVG + `<span>${i}</span>`;
+    btn.addEventListener('click', () => {
+      state.rating = i;
+      document.querySelectorAll('.tooth-btn').forEach((b, idx) => {
+        b.classList.toggle('active', idx < i);
+      });
+      document.getElementById('ratingLabel').textContent = labels[i-1];
+      document.getElementById('continueBtn').disabled = false;
+    });
+    teethRow.appendChild(btn);
+  }
+
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  document.querySelectorAll('[data-back]').forEach(b=>{
+    b.addEventListener('click', ()=> show(b.dataset.back));
+  });
+
+  document.getElementById('continueBtn').addEventListener('click', ()=> show('screen-choice'));
+
+  document.getElementById('writeMyselfBtn').addEventListener('click', ()=>{
+    window.open(GOOGLE_REVIEW_URL, '_blank');
+    show('screen-thanks');
+    document.querySelector('#screen-thanks .sub').textContent = "Thanks for taking the time to leave us a review!";
+  });
+
+  document.getElementById('helpMeBtn').addEventListener('click', ()=> show('screen-helper'));
+
+  // Chip logic
+  document.querySelectorAll('.chips[data-group="treatment"] .chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('.chips[data-group="treatment"] .chip').forEach(c=>c.classList.remove('selected'));
+      chip.classList.add('selected');
+      state.treatment = chip.dataset.value;
+      checkGenerateEnabled();
+    });
+  });
+  document.querySelectorAll('.chips[data-group="highlights"] .chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      chip.classList.toggle('selected');
+      const v = chip.dataset.value;
+      if(chip.classList.contains('selected')){
+        state.highlights.push(v);
+      } else {
+        state.highlights = state.highlights.filter(h=>h!==v);
+      }
+      checkGenerateEnabled();
+    });
+  });
+  function checkGenerateEnabled(){
+    document.getElementById('generateBtn').disabled = !state.treatment;
+  }
+
+  const openers = [
+    (t)=> `Came in for ${t} and had a really good experience.`,
+    (t)=> `Had ${t} done here recently — genuinely happy with it.`,
+    (t)=> `Visited for ${t} and it went smoothly from start to finish.`
+  ];
+  const closers = [
+    (n)=> `Would definitely recommend ${n} to anyone looking for a good dentist.`,
+    (n)=> `Glad I chose ${n}, will be coming back.`,
+    (n)=> `Overall a solid experience at ${n}.`
+  ];
+
+  function buildDraft(){
+    const opener = openers[Math.floor(Math.random()*openers.length)](state.treatment);
+    let middle = "";
+    if(state.highlights.length){
+      const shuffled = [...state.highlights].sort(()=>Math.random()-0.5);
+      if(shuffled.length === 1){
+        middle = shuffled[0].charAt(0).toUpperCase() + shuffled[0].slice(1) + ".";
+      } else {
+        const last = shuffled[shuffled.length-1];
+        const rest = shuffled.slice(0,-1).join(", ");
+        middle = `${rest}, and ${last}.`;
+        middle = middle.charAt(0).toUpperCase() + middle.slice(1);
+      }
+    }
+    const closer = closers[Math.floor(Math.random()*closers.length)](CLINIC_NAME);
+    return [opener, middle, closer].filter(Boolean).join(" ");
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', ()=>{
+    document.getElementById('draftText').value = buildDraft();
+    show('screen-draft');
+  });
+  document.getElementById('regenBtn').addEventListener('click', ()=>{
+    document.getElementById('draftText').value = buildDraft();
+  });
+
+  document.getElementById('postBtn').addEventListener('click', async ()=>{
+    const text = document.getElementById('draftText').value;
+    try{
+      await navigator.clipboard.writeText(text);
+    }catch(e){ /* clipboard may be blocked, user can still select+copy manually */ }
+    window.open(GOOGLE_REVIEW_URL, '_blank');
+    show('screen-thanks');
+  });
+
+  document.getElementById('doneBtn').addEventListener('click', ()=>{
+    // Reset for next patient
+    state.rating = 0; state.treatment = null; state.highlights = [];
+    document.querySelectorAll('.tooth-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('ratingLabel').textContent = '\u00A0';
+    document.getElementById('continueBtn').disabled = true;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+    document.getElementById('generateBtn').disabled = true;
+    show('screen-rating');
+  });
+</script>
+</body>
+</html>
